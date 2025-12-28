@@ -13,5 +13,8 @@ resolver = "2"
 [profile.dev.package.copy]
 overflow-checks = true
 
+[profile.test.package.copy]
+overflow-checks = false
+
 [profile.test.package.overflow]
 overflow-checks = false
