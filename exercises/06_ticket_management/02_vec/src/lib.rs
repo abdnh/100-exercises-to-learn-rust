@@ -15,7 +15,12 @@ pub fn fibonacci(n: u32) -> u32 {
     //
     // Hint: use a `Vec` to memoize the results you have already calculated
     // so that you don't have to recalculate them several times.
-    todo!()
+    let mut vec = vec![0, 1];
+    for i in 1..n {
+        vec.push(vec[i as usize - 1] + vec[i as usize  - 2]);
+    }
+
+    vec[n as usize]
 }
 
 #[cfg(test)]
