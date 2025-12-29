@@ -6,7 +6,14 @@
 use std::thread;
 
 pub fn sum(v: Vec<i32>) -> i32 {
-    todo!()
+    let v: &'static  mut [i32] = v.leak();
+    let (s1, s2) = v.split_at(v.len() / 2);
+    let h1 = thread::spawn(|| s1.iter().sum());
+    let h2 = thread::spawn(|| s2.iter().sum());
+    let s1: i32 = h1.join().unwrap();
+    let s2: i32 = h2.join().unwrap();    
+
+    s1 + s2
 }
 
 #[cfg(test)]
