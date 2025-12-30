@@ -3,5 +3,12 @@ name = "outro_08"
 version = "0.1.0"
 edition = "2021"
 
+[dev-dependencies]
+common = { path = "../../../helpers/common" }
+
 [dependencies]
+ticket_fields = { path = "../../../helpers/ticket_fields" }
 tokio = { version = "1", features = ["full"] }
+axum = "0.8.8"
+serde = {version = "1.0.228", features = ["derive"]}
+thiserror = "2.0.17"

@@ -1,10 +1,32 @@
+use tokio::task::JoinHandle;
+
 use tokio::net::TcpListener;
 
 // TODO: write an echo server that accepts TCP connections on two listeners, concurrently.
 //  Multiple connections (on the same listeners) should be processed concurrently.
 //  The received data should be echoed back to the client.
 pub async fn echoes(first: TcpListener, second: TcpListener) -> Result<(), anyhow::Error> {
-    todo!()
+    let h1: JoinHandle<Result<(), anyhow::Error>> = tokio::spawn(async move {
+        loop {
+            let (mut stream1, _) = first.accept().await.unwrap();
+            let (mut reader, mut writer) = stream1.split();
+            tokio::io::copy(&mut reader, &mut writer).await?;
+        }
+        Ok(())
+    });
+    let h2: JoinHandle<Result<(), anyhow::Error>> = tokio::spawn(async move {
+        loop {
+            let (mut stream2, _) = second.accept().await.unwrap();
+            let (mut reader, mut writer) = stream2.split();
+            tokio::io::copy(&mut reader, &mut writer).await?;
+        }
+        Ok(())
+    });
+
+    h1.await??;
+    h2.await??;
+
+    Ok(())
 }
 
 #[cfg(test)]

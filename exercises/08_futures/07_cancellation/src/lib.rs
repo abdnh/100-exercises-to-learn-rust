@@ -8,10 +8,12 @@ pub async fn run(listener: TcpListener, n_messages: usize, timeout: Duration) ->
     let mut buffer = Vec::new();
     for _ in 0..n_messages {
         let (mut stream, _) = listener.accept().await.unwrap();
-        let _ = tokio::time::timeout(timeout, async {
+        if let Err(_) = tokio::time::timeout(timeout, async {
             stream.read_to_end(&mut buffer).await.unwrap();
         })
-        .await;
+        .await {
+            buffer.clear();
+        };
     }
     buffer
 }

@@ -5,12 +5,26 @@ use std::fmt::Display;
 use tokio::io::AsyncWriteExt;
 use tokio::net::TcpListener;
 
-pub async fn fixed_reply<T>(first: TcpListener, second: TcpListener, reply: T)
+pub async fn fixed_reply<T>(first: TcpListener, second: TcpListener, reply: T) -> Result<(), anyhow::Error> 
 where
     // `T` cannot be cloned. How do you share it between the two server tasks?
     T: Display + Send + Sync + 'static,
 {
-    todo!()
+    let h1 = tokio::spawn(replay(first, reply.to_string()));
+    let h2 = tokio::spawn(replay(second, reply.to_string()));
+    let (r1, r2) = tokio::join!(h1, h2);
+    r1??;
+    r2??;
+
+    Ok(())
+}
+
+async fn replay(listener: TcpListener, reply: String) -> Result<(), anyhow::Error>  {
+    loop {
+        let (mut stream, _) = listener.accept().await?;
+        let (_, mut writer) = stream.split();
+        writer.write_all(reply.as_str().as_bytes()).await?;
+    }
 }
 
 #[cfg(test)]
